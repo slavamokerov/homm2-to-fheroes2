@@ -422,6 +422,12 @@ bool parseSave( const std::vector<uint8_t> & data, Save & out )
         c.extraIdx = r.u16();
     }
     uint32_t numExtras = r.u32();
+    // The original game stores at most one extra per map cell (extras are
+    // chained via nextIdx within the array), so the count can never exceed
+    // the cell count. Unbounded resize here is an allocation bomb for
+    // malformed input (found by the libFuzzer smoke run).
+    if ( numExtras > static_cast<uint32_t>( mw ) * static_cast<uint32_t>( mh ) )
+        return false;
     out.cellExtras.resize( numExtras );
     for ( MapCellExtra & e : out.cellExtras ) {
         e.nextIdx = r.i16();

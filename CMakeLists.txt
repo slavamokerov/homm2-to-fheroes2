@@ -42,10 +42,14 @@ add_test(NAME core_test COMMAND core_test)
 # libFuzzer harness for the save parser/converter: the converter parses
 # untrusted binary input (save files), so it is fuzzed. Built with clang:
 #   cmake -S . -B build-fuzz -G Ninja -DH2_FUZZ=ON \
-#       -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
-#       -DCMAKE_CXX_FLAGS="-fsanitize=fuzzer,address -fno-omit-frame-pointer"
+#       -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+# The fuzzer/address flags live on the target, not in CMAKE_CXX_FLAGS:
+# libFuzzer provides its own main(), so global flags break CMake's
+# compiler-check test program ("multiple definition of main").
 option(H2_FUZZ "Build the libFuzzer harness" OFF)
 if(H2_FUZZ)
     add_executable(fuzz_convert tests/fuzz_convert.cpp)
     target_link_libraries(fuzz_convert PRIVATE h2core)
+    target_compile_options(fuzz_convert PRIVATE -fsanitize=fuzzer,address -fno-omit-frame-pointer)
+    target_link_options(fuzz_convert PRIVATE -fsanitize=fuzzer,address)
 endif()

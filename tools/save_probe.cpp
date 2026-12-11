@@ -23,7 +23,8 @@ int main( int argc, char ** argv )
     long sz = ftell( f );
     fseek( f, 0, SEEK_SET );
     std::vector<uint8_t> data( static_cast<size_t>( sz ) );
-    fread( data.data(), 1, data.size(), f );
+    if ( fread( data.data(), 1, data.size(), f ) != data.size() )
+        return 1;
     fclose( f );
 
     h2::Save save;
