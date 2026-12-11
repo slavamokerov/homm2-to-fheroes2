@@ -98,7 +98,11 @@ bool parseSave( const std::vector<uint8_t> & data, Save & out )
     // Layout detection: the PoL expansion marker is FF FF FF FF at offset 0.
     bool expansion = data.size() > 4 && data[0] == 0xFF && data[1] == 0xFF && data[2] == 0xFF && data[3] == 0xFF;
     int wOff = expansion ? 4 : 0;
-    if ( data.size() < static_cast<size_t>( wOff ) + 8 )
+    // The fixed header fields are read by direct indexing up to wOff + 475
+    // (SMapHeader and the post-header fixed fields); anything shorter is
+    // malformed (libFuzzer found a heap-buffer-overflow in the
+    // playerFactions assign on a 9-byte input).
+    if ( data.size() <= static_cast<size_t>( wOff ) + 475 )
         return false;
 
     Header & h = out.header;
@@ -390,6 +394,11 @@ bool parseSave( const std::vector<uint8_t> & data, Save & out )
     out.mapExtras.clear();
     out.mapExtras.push_back( {} ); // index 0 unused
     for ( uint32_t i = 1; i < maxExtra; ++i ) {
+        // A failed read must stop the loop: after it, the cursor stops
+        // advancing, so a huge attacker-controlled maxExtra would otherwise
+        // spin ~4G iterations growing the outer vector (libFuzzer OOM).
+        if ( !r.ok )
+            return false;
         r.u32(); // marker 1234
         uint16_t sz = r.u16();
         std::vector<uint8_t> blob;

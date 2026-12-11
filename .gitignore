@@ -9,6 +9,7 @@ SESSION_NOTES.md
 
 # Build output
 build/
+build-*/
 web/deploy/
 
 # OS files
