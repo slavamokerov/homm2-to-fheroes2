@@ -6,6 +6,7 @@ BasedOnStyle: LLVM
 IndentWidth: 4
 ColumnLimit: 120
 SpacesInParentheses: true
+SpacesInCStyleCastParentheses: true
 PointerAlignment: Middle
 BreakBeforeBraces: Custom
 BraceWrapping:

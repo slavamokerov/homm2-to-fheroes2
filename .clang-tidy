@@ -8,3 +8,7 @@ CheckOptions:
   # Positive literals as operands (e.g. the amount in `v >> 24`) are not the
   # bug class this check guards against; keep the variable-variable cases.
   bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
+
+# Diagnostics from vendored headers surface through their includers;
+# vendor code is checked in its origin repo.
+HeaderFilterRegex: '^((?!vendor/).)*$'

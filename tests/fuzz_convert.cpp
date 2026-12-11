@@ -23,6 +23,6 @@ extern "C" int LLVMFuzzerTestOneInput( const uint8_t * data, size_t size )
     if ( !h2::convert( save, world, options ) )
         return 0;
 
-    (void)h2conv::serializeWorld( world, options.formatVersion );
+    ( void )h2conv::serializeWorld( world, options.formatVersion );
     return 0;
 }
