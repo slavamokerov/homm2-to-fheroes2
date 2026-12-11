@@ -31,8 +31,9 @@ The patched sources live in the git worktree at `dev/fheroes2-dbg`
 truth. To rebuild the debug engine from scratch:
 
 ```bash
-# 1. Get the sources (any checkout of fheroes2 1.1.17).
-git -C fheroes2-reference worktree add /tmp/fheroes2-dbg 2685c2188
+# 1. Get the sources (any checkout of fheroes2 1.1.17), e.g. a fresh clone:
+git clone --branch 1.1.17 --depth 1 https://github.com/ihhub/fheroes2.git /tmp/fheroes2-dbg
+git -C /tmp/fheroes2-dbg checkout 2685c2188
 
 # 2. Apply the diagnostics patch.
 git -C /tmp/fheroes2-dbg apply /path/to/fheroes2-1.1.17-debug-logging.patch
