@@ -118,7 +118,7 @@ PoL also changes record sizes in the tail: `artifactGeneratedRandomly` is
 | 35 | 1 | loss condition argument or location X |
 | 36 | 1 | field_24 |
 | 37 | 1 | `noStartingHeroInCastle` |
-| 38 | 6 | `playerFactions[6]` |
+| 38 | 6 | `playerFactions[6]` — 0..5 = fixed faction, 6 = multi, 7 = random, 0xFF = slot not in the scenario (campaign saves keep 0xFF for non-participating players; a random/multi race was already resolved by the game when the scenario started — recover the concrete race from the player's first owned castle or current hero) |
 | 44 | 2 | win condition argument or location Y |
 | 46 | 2 | loss condition argument or location Y |
 | 48 | 2 | related to player color/side |
@@ -208,10 +208,10 @@ PoL also changes record sizes in the tail: `artifactGeneratedRandomly` is
 | 8 | 5 | garrison: `garrison.creatureTypes[5]` |
 | 13 | 10 | garrison: `garrison.quantities[5]` (u16) |
 | 23 | 1 | `visitingHeroIdx` (0xFF = nobody) |
-| 24 | 4 | `buildingsBuiltFlags` (bitmask) |
+| 24 | 4 | `buildingsBuiltFlags` (bitmask). Layout (from the original game's enum, Ironfist `town_globals.h`): 0 = Mage Guild (level stored separately), 1 = Thieves' Guild, 2 = Tavern, 3 = Dock/Shipyard, 4 = Well, 5 = Tent, 6 = Castle, 7 = Statue, 8/9 = Left/Right Turret, 10 = Marketplace, 11 = Wel2, 12 = Moat, 13 = Spec, 14 = Boat, 15 = Captain's Quarters, 16–18 = EXT_0..2 (expansion buildings), 19–24 = Dwelling 1..6, 25–29 = upgrades of dwellings 2..6, 30 = second dwelling-6 upgrade (Black Dragon). **Buying an upgrade clears the base dwelling bit** (the two are mutually exclusive states of one dwelling) — verified on real saves and in the original game's code (`town.cpp`: `buildingsBuiltFlags &= ~(1 << (i - 5))`) |
 | 28 | 1 | `mageGuildLevel` |
 | 29 | 1 | field_1D |
-| 30 | 24 | `numCreaturesInDwelling[12]` (u16 each) |
+| 30 | 24 | `numCreaturesInDwelling[12]` (u16 each) — one slot per building bit 19..30: `[D1..D6, U2..U7]`; a level's creatures live in the base slot or the upgrade slot (merge both for the fheroes2 per-level counter) |
 | 54 | 1 | `exists` |
 | 55 | 1 | `mayNotBeUpgradedToCastle` |
 | 56 | 1 | field_38 |

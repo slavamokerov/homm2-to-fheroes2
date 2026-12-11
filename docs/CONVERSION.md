@@ -93,15 +93,19 @@ way fheroes2 stores recruits.
 `.GMC` / `.GXC` → `.savc`:
 
 - The 327-byte campaign block (Succession Wars) and the 79-byte
-  `xCampaign` block (Price of Loyalty) provide the current campaign, the
+  `xCampaign` block (Price of Loyalty) hold the current campaign, the
   current scenario and the progress data.
-- These are mapped onto fheroes2's `CampaignSaveData`: `campaignId`,
-  `scenarioId`, `finishedMaps`, `bonusesForFinishedMaps`, `daysPassed`,
-  `obtainedCampaignAwards`, `carryOverTroops`, `difficulty` and
-  `minDifficulty`.
-- Campaign scenario IDs are translated per table between the original
-  campaigns (Roland / Archibald / PoL campaigns) and fheroes2's
-  `Campaign::ScenarioId` enumeration.
+- The block is currently read but **not decoded**: the converter writes
+  a minimal `CampaignSaveData` — `campaignId` (0 for Succession Wars, 2
+  for PoL), `scenarioId` 0, empty `finishedMaps`/`bonusesForFinishedMaps`/
+  `daysPassed`/`obtainedCampaignAwards`/`carryOverTroops`, `difficulty`
+  and `minDifficulty` 0. A save whose original state is already a
+  scenario victory (all enemies defeated) therefore completes the
+  scenario immediately after loading in fheroes2; mid-scenario saves
+  load and play normally.
+- Decoding the original campaign blocks (scenario IDs, finished maps,
+  days passed, awards) is planned; until then the campaign progress
+  (bonuses, awards) is not carried over.
 
 ## 4. What may differ or be lost
 
