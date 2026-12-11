@@ -42,10 +42,7 @@ std::string jsonString( const std::string & s )
     return out;
 }
 
-std::string jsonInt( int64_t v )
-{
-    return std::to_string( v );
-}
+std::string jsonInt( int64_t v ) { return std::to_string( v ); }
 
 std::vector<uint8_t> valToBytes( const emscripten::val & v )
 {
@@ -66,7 +63,8 @@ emscripten::val bytesToVal( const std::vector<uint8_t> & bytes )
 
 std::string lowercase( std::string s )
 {
-    std::transform( s.begin(), s.end(), s.begin(), []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+    std::transform( s.begin(), s.end(), s.begin(),
+                    []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
     return s;
 }
 
@@ -82,12 +80,10 @@ void appendUtf8( std::string & out, uint32_t code )
 {
     if ( code < 0x80 ) {
         out.push_back( static_cast<char>( code ) );
-    }
-    else if ( code < 0x800 ) {
+    } else if ( code < 0x800 ) {
         out.push_back( static_cast<char>( 0xC0 | ( code >> 6 ) ) );
         out.push_back( static_cast<char>( 0x80 | ( code & 0x3F ) ) );
-    }
-    else {
+    } else {
         out.push_back( static_cast<char>( 0xE0 | ( code >> 12 ) ) );
         out.push_back( static_cast<char>( 0x80 | ( ( code >> 6 ) & 0x3F ) ) );
         out.push_back( static_cast<char>( 0x80 | ( code & 0x3F ) ) );
@@ -107,11 +103,9 @@ std::string cp866ToUtf8( const std::string & s )
         uint32_t code = 0;
         if ( c >= 0x80 && c <= 0xAF ) {
             code = 0x0410 + ( c - 0x80 );          // А..п
-        }
-        else if ( c >= 0xE0 && c <= 0xEF ) {
+        } else if ( c >= 0xE0 && c <= 0xEF ) {
             code = 0x0440 + ( c - 0xE0 );          // р..я
-        }
-        else {
+        } else {
             switch ( c ) {
             case 0xF0: code = 0x0401; break;       // Ё
             case 0xF1: code = 0x0451; break;       // ё
@@ -119,8 +113,7 @@ std::string cp866ToUtf8( const std::string & s )
             case 0xF8: code = 0x00B0; break;       // °
             case 0xFA: code = 0x00B7; break;       // ·
             case 0xFF: code = 0x00A0; break;       // nbsp
-            default:
-                break;                             // box drawing etc. -> '?'
+            default: break;                             // box drawing etc. -> '?'
             }
         }
         if ( code == 0 )
@@ -151,8 +144,8 @@ std::string convertSave( const std::string & name, const emscripten::val & data,
 
         h2::Save save;
         if ( !h2::parseSave( bytes, save ) ) {
-            return "{\"ok\":false,\"name\":" + jsonString( name )
-                   + ",\"error\":\"Not a supported Heroes of Might and Magic II save (.GM1 / .GMC / .GXC).\"}";
+            return "{\"ok\":false,\"name\":" + jsonString( name ) +
+                   ",\"error\":\"Not a supported Heroes of Might and Magic II save (.GM1 / .GMC / .GXC).\"}";
         }
 
         h2conv::WorldData world;
@@ -164,7 +157,8 @@ std::string convertSave( const std::string & name, const emscripten::val & data,
 
         g_lastResult = h2conv::buildSaveFile( save.header, world, options );
         if ( g_lastResult.empty() ) {
-            return "{\"ok\":false,\"name\":" + jsonString( name ) + ",\"error\":\"Failed to build the fheroes2 save.\"}";
+            return "{\"ok\":false,\"name\":" + jsonString( name ) +
+                   ",\"error\":\"Failed to build the fheroes2 save.\"}";
         }
 
         std::string info = "{\"ok\":true,\"name\":" + jsonString( name );
@@ -187,11 +181,9 @@ std::string convertSave( const std::string & name, const emscripten::val & data,
         info += ",\"outExt\":" + jsonString( outputExtension( name ) );
         info += "}";
         return info;
-    }
-    catch ( const std::exception & e ) {
+    } catch ( const std::exception & e ) {
         return "{\"ok\":false,\"name\":" + jsonString( name ) + ",\"error\":" + jsonString( e.what() ) + "}";
-    }
-    catch ( ... ) {
+    } catch ( ... ) {
         return "{\"ok\":false,\"name\":" + jsonString( name ) + ",\"error\":\"Unknown error.\"}";
     }
 }
