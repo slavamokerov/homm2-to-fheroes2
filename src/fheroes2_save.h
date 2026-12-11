@@ -211,6 +211,7 @@ struct WorldData {
 std::vector<uint8_t> serializeWorld( const WorldData & world, uint16_t formatVersion = 10033 );
 
 // Builds a complete .sav file (header + zlib-compressed stream).
-std::vector<uint8_t> buildSaveFile( const h2::Header & srcHeader, const WorldData & world, const ConvertOptions & options );
+std::vector<uint8_t> buildSaveFile( const h2::Header & srcHeader, const WorldData & world,
+                                    const ConvertOptions & options );
 
 } // namespace h2conv

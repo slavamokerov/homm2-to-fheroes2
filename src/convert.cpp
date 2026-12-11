@@ -46,45 +46,45 @@ uint32_t mapBuildings( uint32_t homm2Flags, uint8_t mageGuildLevel )
     // both the base dwelling and the upgrade (fheroes2 asserts the base is
     // built for every upgrade in Castle::_isExactBuildingBuilt).
     static const uint32_t kTable[] = {
-        0x00000000, // 0: Mage Guild (levels written separately)
-        0x00000001, // 1: Thieves' Guild
-        0x00000002, // 2: Tavern
-        0x00000004, // 3: Shipyard (dock)
-        0x00000008, // 4: Well
-        0x00080000, // 5: Tent
-        0x00000800, // 6: Castle
-        0x00000010, // 7: Statue
-        0x00000020, // 8: Left Turret
-        0x00000040, // 9: Right Turret
-        0x00000080, // 10: Marketplace
-        0x00000100, // 11: Wel2 (resource silo)
-        0x00000200, // 12: Moat
-        0x00000400, // 13: Spec (fortifications etc.)
-        0x00000000, // 14: Boat (no fheroes2 building equivalent)
-        0x00001000, // 15: Captain's Quarters
-        0x00000000, // 16: EXT_0 (expansion-specific buildings)
-        0x00000000, // 17: EXT_1
-        0x00000000, // 18: EXT_2
-        0x00100000, // 19: Dwelling 1
-        0x00200000, // 20: Dwelling 2
-        0x00400000, // 21: Dwelling 3
-        0x00800000, // 22: Dwelling 4
-        0x01000000, // 23: Dwelling 5
-        0x02000000, // 24: Dwelling 6
-        0x00200000 | 0x04000000, // 25: Dwelling 2 upgrade -> M2 | U2
-        0x00400000 | 0x08000000, // 26: Dwelling 3 upgrade -> M3 | U3
-        0x00800000 | 0x10000000, // 27: Dwelling 4 upgrade -> M4 | U4
-        0x01000000 | 0x20000000, // 28: Dwelling 5 upgrade -> M5 | U5
-        0x02000000 | 0x40000000, // 29: Dwelling 6 upgrade -> M6 | U6
-        0x02000000 | 0x40000000 | 0x80000000, // 30: Dwelling 6 upgrade 2 (Black Dragon) -> M6 | U6 | U7
+        0x00000000u, // 0: Mage Guild (levels written separately)
+        0x00000001u, // 1: Thieves' Guild
+        0x00000002u, // 2: Tavern
+        0x00000004u, // 3: Shipyard (dock)
+        0x00000008u, // 4: Well
+        0x00080000u, // 5: Tent
+        0x00000800u, // 6: Castle
+        0x00000010u, // 7: Statue
+        0x00000020u, // 8: Left Turret
+        0x00000040u, // 9: Right Turret
+        0x00000080u, // 10: Marketplace
+        0x00000100u, // 11: Wel2 (resource silo)
+        0x00000200u, // 12: Moat
+        0x00000400u, // 13: Spec (fortifications etc.)
+        0x00000000u, // 14: Boat (no fheroes2 building equivalent)
+        0x00001000u, // 15: Captain's Quarters
+        0x00000000u, // 16: EXT_0 (expansion-specific buildings)
+        0x00000000u, // 17: EXT_1
+        0x00000000u, // 18: EXT_2
+        0x00100000u, // 19: Dwelling 1
+        0x00200000u, // 20: Dwelling 2
+        0x00400000u, // 21: Dwelling 3
+        0x00800000u, // 22: Dwelling 4
+        0x01000000u, // 23: Dwelling 5
+        0x02000000u, // 24: Dwelling 6
+        0x00200000u | 0x04000000u, // 25: Dwelling 2 upgrade -> M2 | U2
+        0x00400000u | 0x08000000u, // 26: Dwelling 3 upgrade -> M3 | U3
+        0x00800000u | 0x10000000u, // 27: Dwelling 4 upgrade -> M4 | U4
+        0x01000000u | 0x20000000u, // 28: Dwelling 5 upgrade -> M5 | U5
+        0x02000000u | 0x40000000u, // 29: Dwelling 6 upgrade -> M6 | U6
+        0x02000000u | 0x40000000u | 0x80000000u, // 30: Dwelling 6 upgrade 2 (Black Dragon) -> M6 | U6 | U7
     };
 
     uint32_t out = 0;
-    for ( int bit = 0; bit < 31; ++bit ) {
+    for ( uint32_t bit = 0; bit < 31; ++bit ) {
         if ( homm2Flags & ( 1u << bit ) )
             out |= kTable[bit];
     }
-    for ( int lvl = 1; lvl <= mageGuildLevel && lvl <= 5; ++lvl )
+    for ( uint32_t lvl = 1; lvl <= mageGuildLevel && lvl <= 5; ++lvl )
         out |= ( 0x00004000u << ( lvl - 1 ) );
 
     return out;
@@ -133,16 +133,12 @@ int32_t resolvePlayerRace( const Save & src, int srcIdx )
     return mapRace( 0 );
 }
 
-uint32_t mapSecondary( uint8_t idx )
-{
-    return ( idx <= 13 ) ? static_cast<uint32_t>( idx ) + 1 : 0;
-}
+uint32_t mapSecondary( uint8_t idx ) { return ( idx <= 13 ) ? static_cast<uint32_t>( idx ) + 1 : 0; }
 
 // fheroes2 constants used by the tile conversion (values from the engine's
 // mp2.h / maps_tiles.h; see docs/CONVERSION.md for the full mapping).
 namespace fh {
 constexpr uint8_t kLayerObject = 0;
-constexpr uint8_t kLayerBackground = 1;
 constexpr uint8_t kLayerShadow = 2;
 constexpr uint8_t kLayerTerrain = 3;
 
@@ -153,7 +149,6 @@ constexpr uint8_t kIcnStream = 45;
 
 constexpr uint16_t kObjReefs = 98;
 constexpr uint16_t kObjCastle = 163;
-constexpr uint16_t kObjRandomArtifact = 244;
 constexpr uint16_t kObjRandomMonster = 175;
 constexpr uint16_t kObjRandomMonsterWeak = 179;
 constexpr uint16_t kObjRandomMonsterMedium = 180;
@@ -171,10 +166,8 @@ constexpr uint16_t kDirCenterBottom = 0x01F8; // DIRECTION_CENTER_ROW | DIRECTIO
 uint16_t mapObjectType( uint8_t homm2Type )
 {
     switch ( homm2Type ) {
-    case 170:
-        return fh::kObjCastle;
-    default:
-        return homm2Type;
+    case 170: return fh::kObjCastle;
+    default: return homm2Type;
     }
 }
 
@@ -184,8 +177,9 @@ bool isRoadSprite( uint8_t icnType, uint8_t icnIndex )
 {
     switch ( icnType ) {
     case fh::kIcnRoad: {
-        static const uint8_t frames[] = { 0,  2,  3,  4,  5,  6,  7,  9,  12, 13, 14, 16, 17, 18, 19, 20, 21, 26, 28, 29,
-                                          30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48 };
+        static const uint8_t frames[] = { 0,  2,  3,  4,  5,  6,  7,  9,  12, 13, 14, 16, 17,
+                                          18, 19, 20, 21, 26, 28, 29, 30, 31, 32, 33, 34, 35,
+                                          36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48 };
         return std::find( std::begin( frames ), std::end( frames ), icnIndex ) != std::end( frames );
     }
     case 35: { // OBJ_ICN_TYPE_OBJNTOWN
@@ -196,8 +190,7 @@ bool isRoadSprite( uint8_t icnType, uint8_t icnIndex )
         static const uint8_t frames[] = { 13, 29 };
         return std::find( std::begin( frames ), std::end( frames ), icnIndex ) != std::end( frames );
     }
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -205,8 +198,9 @@ bool isRoadSprite( uint8_t icnType, uint8_t icnIndex )
 // fheroes2 sources).
 uint16_t actionObjectDirection( uint16_t objectType )
 {
-    static const uint16_t allPassable[] = { 28,  131, 132, 134, 136, 139, 147, 152, 155, 161, 167, 169, 171, 172, 173, 174, 175,
-                                            176, 177, 179, 180, 181, 182, 183, 218, 220, 221, 244, 245, 246, 247, 251, 387, 388 };
+    static const uint16_t allPassable[] = { 28,  131, 132, 134, 136, 139, 147, 152, 155, 161, 167, 169,
+                                            171, 172, 173, 174, 175, 176, 177, 179, 180, 181, 182, 183,
+                                            218, 220, 221, 244, 245, 246, 247, 251, 387, 388 };
     if ( std::find( std::begin( allPassable ), std::end( allPassable ), objectType ) != std::end( allPassable ) )
         return fh::kDirAll;
     return fh::kDirCenterBottom;
@@ -236,7 +230,12 @@ bool isShadowSprite( uint8_t icnType, uint8_t frame )
     case 18: return false; // OBJ_ICN_TYPE_UNUSED_18
     case 19: return false; // OBJ_ICN_TYPE_UNUSED_19
     case 20: return false; // OBJ_ICN_TYPE_MINIMON
-    case 21: return false; // OBJ_ICN_TYPE_MINIHERO
+    case 21:
+        return false; // OBJ_ICN_TYPE_MINIHERO
+    // The one-frame-one-line lookup table below is intentionally compact:
+    // each case is a frame set whose whole line is the entry. clang-format
+    // would explode every line into ~15 wrapped lines, burying the data.
+    // clang-format off
     case 22: { static const uint8_t f[] = { 0, 5, 11, 17, 21, 26, 32, 38, 42, 45, 49, 52, 55, 59, 62, 65, 68, 71, 74, 75, 79, 80 }; return std::find( std::begin( f ), std::end( f ), frame ) != std::end( f ); } // OBJ_ICN_TYPE_MTNSNOW
     case 23: { static const uint8_t f[] = { 0, 5, 11, 17, 21, 26, 32, 38, 42, 45, 49, 52, 55, 59, 62, 65, 68, 71, 74, 75, 79, 80 }; return std::find( std::begin( f ), std::end( f ), frame ) != std::end( f ); } // OBJ_ICN_TYPE_MTNSWMP
     case 24: { static const uint8_t f[] = { 0, 5, 11, 17, 21, 26, 32, 38, 42, 45, 49, 52, 55, 59, 62, 65, 68, 71, 74, 75, 79, 80 }; return std::find( std::begin( f ), std::end( f ), frame ) != std::end( f ); } // OBJ_ICN_TYPE_MTNLAVA
@@ -279,6 +278,7 @@ bool isShadowSprite( uint8_t icnType, uint8_t frame )
     case 61: { static const uint8_t f[] = { 1, 2, 32, 33, 34, 35, 36, 37, 38, 39, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 72, 78, 79, 83, 84, 112, 116, 120, 124, 125, 129, 133 }; return std::find( std::begin( f ), std::end( f ), frame ) != std::end( f ); } // OBJ_ICN_TYPE_X_LOC1
     case 62: { static const uint8_t f[] = { 2, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 47, 48, 49, 50, 51, 52, 53, 54, 55, 83, 84, 85, 86, 87, 88, 89, 90, 91 }; return std::find( std::begin( f ), std::end( f ), frame ) != std::end( f ); } // OBJ_ICN_TYPE_X_LOC2
     case 63: { static const uint8_t f[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 41, 42, 43, 44, 45, 46, 47, 48, 49, 59, 65, 71, 77, 83, 89, 95, 101, 108, 109, 112, 113, 116, 117, 120, 121, 124, 125, 128, 129, 132, 133, 136, 137 }; return std::find( std::begin( f ), std::end( f ), frame ) != std::end( f ); } // OBJ_ICN_TYPE_X_LOC3
+    // clang-format on
     default: return false;
     }
 }
@@ -286,26 +286,27 @@ bool isShadowSprite( uint8_t icnType, uint8_t frame )
 // Object types that cannot have an action variant (MP2::isObjectCanBeAction).
 bool canBeActionObject( uint16_t type )
 {
-    static const uint16_t cannotBeAction[] = { 0,  28,  56,  57,  81,  98,  99,  100, 101, 102, 103, 104,
+    static const uint16_t cannotBeAction[] = { 0,   28,  56,  57,  81,  98,  99,  100, 101, 102, 103, 104,
                                                105, 106, 107, 108, 109, 110, 111, 112, 113, 257, 258 };
-    if ( type & 128 )
+    if ( type & 128u )
         return false;
     return std::find( std::begin( cannotBeAction ), std::end( cannotBeAction ), type ) == std::end( cannotBeAction );
 }
 
 uint16_t baseActionObjectType( uint16_t type )
 {
-    if ( type & 128 )
+    if ( type & 128u )
         return type;
     if ( !canBeActionObject( type ) )
         return type;
-    return static_cast<uint16_t>( type | 128 );
+    return static_cast<uint16_t>( type | 128u );
 }
 
 // MP2::isShortObject equivalent.
 bool isShortObject( uint16_t type )
 {
-    static const uint16_t ids[] = { 56, 61, 72, 73, 130, 135, 142, 159, 164, 165, 189, 194, 195, 200, 201, 202, 203, 208, 216, 222, 223, 247 };
+    static const uint16_t ids[] = { 56,  61,  72,  73,  130, 135, 142, 159, 164, 165, 189,
+                                    194, 195, 200, 201, 202, 203, 208, 216, 222, 223, 247 };
     return std::find( std::begin( ids ), std::end( ids ), type ) != std::end( ids );
 }
 
@@ -317,25 +318,16 @@ bool isDetachedObjectType( uint16_t type )
 }
 
 // Combined objects: trees and craters (MP2::isCombinedObject).
-bool isCombinedObject( uint16_t type )
-{
-    return type == 99 || type == 108;
-}
+bool isCombinedObject( uint16_t type ) { return type == 99 || type == 108; }
 
-bool isTransparentLayer( uint8_t layer )
-{
-    return layer == fh::kLayerShadow || layer == fh::kLayerTerrain;
-}
+bool isTransparentLayer( uint8_t layer ) { return layer == fh::kLayerShadow || layer == fh::kLayerTerrain; }
 
 // (icnType, icnIndex) -> MP2::MapObjectType for non-action objects, used to
 // fill in the object type of tiles which have no type in the original save
 // (mirrors Maps::Tile::updateObjectType / Maps::getObjectTypeByIcn).
 #include "type_by_icn.inc"
 
-int32_t mapSpell( uint8_t id )
-{
-    return ( id <= 64 ) ? static_cast<int32_t>( id ) + 1 : 0;
-}
+int32_t mapSpell( uint8_t id ) { return ( id <= 64 ) ? static_cast<int32_t>( id ) + 1 : 0; }
 
 int32_t mapArtifact( int8_t id )
 {
@@ -380,7 +372,8 @@ void convertHero( const Hero & src, h2conv::WorldData::HeroOut & out, uint8_t co
     out.id = static_cast<int32_t>( src.heroID ) + 1;
     out.portrait = out.id;
     out.race = mapRace( src.factionID );
-    out.objectTypeUnderHero = mapObjectType( static_cast<uint8_t>( src.occupiedObjType & 0xFF ) );
+    out.objectTypeUnderHero =
+        mapObjectType( static_cast<uint8_t>( static_cast<uint16_t>( src.occupiedObjType ) & 0xFFu ) );
     out.pathHide = false;
     out.direction = 2; // TOP_RIGHT
     out.spriteIndex = 0;
@@ -449,18 +442,12 @@ uint16_t fixObjectType( uint16_t objectType, uint8_t mainIcn, uint8_t mainFrame 
     // Random monster placeholders: OBJ_ICN_TYPE_MONS32 (12) frames 66..70.
     if ( mainIcn == 12 ) {
         switch ( mainFrame ) {
-        case 66:
-            return fh::kObjRandomMonster;
-        case 67:
-            return fh::kObjRandomMonsterWeak;
-        case 68:
-            return fh::kObjRandomMonsterMedium;
-        case 69:
-            return fh::kObjRandomMonsterStrong;
-        case 70:
-            return fh::kObjRandomMonsterVeryStrong;
-        default:
-            break;
+        case 66: return fh::kObjRandomMonster;
+        case 67: return fh::kObjRandomMonsterWeak;
+        case 68: return fh::kObjRandomMonsterMedium;
+        case 69: return fh::kObjRandomMonsterStrong;
+        case 70: return fh::kObjRandomMonsterVeryStrong;
+        default: break;
         }
     }
     return objectType;
@@ -475,8 +462,8 @@ uint16_t tileIndependentPassability( const h2conv::WorldData::TileOut & t, uint1
         if ( icn == fh::kIcnRoad || icn == fh::kIcnStream || icn == fh::kIcnFlag32 )
             return true;
         const uint16_t type = isMain ? objectType : 0;
-        if ( type & 128 ) {
-            out = out & actionObjectDirection( type );
+        if ( type & 128u ) {
+            out = static_cast<uint16_t>( out & static_cast<uint32_t>( actionObjectDirection( type ) ) );
             return false; // action object stops the calculation
         }
         if ( type == fh::kObjReefs ) {
@@ -521,33 +508,35 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
             // The original stores the terrain sprite flip (vertical /
             // horizontal / both) in the cell's flags; fheroes2 keeps it in
             // terrainFlags (bits 0-1).
-            t.terrainFlags = static_cast<uint8_t>( cell.flags & 0x03 );
+            t.terrainFlags = static_cast<uint8_t>( cell.flags & 0x03u );
             t.fogColors = 0;
 
             std::vector<h2conv::WorldData::ObjectPart> ground;
             std::vector<h2conv::WorldData::ObjectPart> top;
 
             // Bottom part of the map cell itself (the MP2 tile equivalent).
-            const uint8_t mainIcn = cell.bitfield1 >> 2;
+            const uint8_t mainIcn = static_cast<uint32_t>( cell.bitfield1 ) >> 2;
             if ( mainIcn != fh::kIcnUnknown && cell.objectIndex != 255 )
-                ground.push_back( { static_cast<uint8_t>( cell.bitfield4 & 3 ), nextUid++, mainIcn, cell.objectIndex } );
+                ground.push_back(
+                    { static_cast<uint8_t>( cell.bitfield4 & 3 ), nextUid++, mainIcn, cell.objectIndex } );
 
             // Top part of the map cell.
-            const uint8_t topIcn = cell.bitfield6 >> 2;
+            const uint8_t topIcn = static_cast<uint32_t>( cell.bitfield6 ) >> 2;
             if ( topIcn != fh::kIcnUnknown && !( sentinel63 && topIcn == 63 ) && cell.overlayIndex != 255 )
                 top.push_back( { fh::kLayerObject, nextUid++, topIcn, cell.overlayIndex } );
 
             // Add-on chain (mapCellExtra, the MP2 add-on equivalent).
             int32_t extraIdx = cell.extraIdx;
             std::set<int32_t> seen;
-            while ( extraIdx > 0 && extraIdx < static_cast<int32_t>( src.cellExtras.size() ) && seen.insert( extraIdx ).second ) {
+            while ( extraIdx > 0 && extraIdx < static_cast<int32_t>( src.cellExtras.size() ) &&
+                    seen.insert( extraIdx ).second ) {
                 const MapCellExtra & e = src.cellExtras[extraIdx];
                 // Ground part: the ICN id is stored halved (the MP2 add-on
                 // layout stores objectNameN1 * 2).
-                const uint8_t gIcn = e.b1 >> 1;
+                const uint8_t gIcn = static_cast<uint32_t>( e.b1 ) >> 1;
                 if ( gIcn != fh::kIcnUnknown && e.objectIndex != 255 )
-                    ground.push_back( { static_cast<uint8_t>( e.b4 & 3 ), nextUid++, gIcn, e.objectIndex } );
-                const uint8_t tIcn = e.b6 >> 2;
+                    ground.push_back( { static_cast<uint8_t>( e.b4 & 3u ), nextUid++, gIcn, e.objectIndex } );
+                const uint8_t tIcn = static_cast<uint32_t>( e.b6 ) >> 2;
                 if ( tIcn != fh::kIcnUnknown && !( sentinel63 && tIcn == 63 ) && e.field6 != 255 )
                     top.push_back( { fh::kLayerObject, nextUid++, tIcn, e.field6 } );
                 extraIdx = e.nextIdx;
@@ -556,9 +545,10 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
             // Mirrors Maps::Tile::sortObjectParts: ground parts are stably
             // sorted by descending layer type and the last non-flag part
             // becomes the main object part.
-            std::stable_sort( ground.begin(), ground.end(), []( const h2conv::WorldData::ObjectPart & a, const h2conv::WorldData::ObjectPart & b ) {
-                return a.layer > b.layer;
-            } );
+            std::stable_sort( ground.begin(), ground.end(),
+                              []( const h2conv::WorldData::ObjectPart & a, const h2conv::WorldData::ObjectPart & b ) {
+                                  return a.layer > b.layer;
+                              } );
             int mainPos = -1;
             for ( int i = static_cast<int>( ground.size() ) - 1; i >= 0; --i ) {
                 if ( ground[i].icnType != fh::kIcnFlag32 ) {
@@ -572,8 +562,7 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
                 t.mainIcnType = ground[mainPos].icnType;
                 t.mainIcnIndex = ground[mainPos].icnIndex;
                 ground.erase( ground.begin() + mainPos );
-            }
-            else {
+            } else {
                 t.mainLayerType = fh::kLayerObject;
                 t.mainUid = 0;
                 t.mainIcnType = fh::kIcnUnknown;
@@ -647,12 +636,11 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
                 case 13:
                     t.metadata[0] = 64; // Resource::GOLD
                     break;
-                default:
-                    break;
+                default: break;
                 }
                 // extraInfo (13 bits after 3 flag bits) holds the pile
                 // amount; gold is counted in hundreds.
-                const uint32_t extra = cell.bitfield4 >> 3;
+                const uint32_t extra = static_cast<uint32_t>( cell.bitfield4 ) >> 3;
                 t.metadata[1] = ( t.metadata[0] == 64 ) ? extra * 100 : extra;
             }
 
@@ -661,7 +649,7 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
             // fheroes2 "gold or experience" dialog ranges). extraInfo is
             // the 13-bit field after the 3 low flag bits of bitfield4.
             if ( t.mainObjectType == 134 ) {
-                t.metadata[1] = ( cell.bitfield4 >> 3 ) * 500;
+                t.metadata[1] = ( static_cast<uint32_t>( cell.bitfield4 ) >> 3 ) * 500;
             }
 
             // Map monsters (OBJ_MONSTER): the stack size is stored in the
@@ -670,21 +658,22 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
             // MONS32 frame (getMonsterFromTile: icnIndex + 1) and the stack
             // size from tile.metadata()[0] (getMonsterCountFromTile).
             if ( t.mainObjectType == 152 && t.mainIcnType == 12 ) {
-                t.metadata[0] = ( cell.bitfield4 >> 3 ) & 0xFF;
+                t.metadata[0] = ( static_cast<uint32_t>( cell.bitfield4 ) >> 3 ) & 0xFF;
             }
 
             // Shrines and pyramids store the spell id + 1 in the cell's
             // extraInfo field; fheroes2 reads the spell id from
             // tile.metadata()[0] (getSpellFromTile).
-            if ( t.mainObjectType == 159 || t.mainObjectType == 202 || t.mainObjectType == 203 || t.mainObjectType == 204 ) {
-                t.metadata[0] = cell.bitfield4 >> 3;
+            if ( t.mainObjectType == 159 || t.mainObjectType == 202 || t.mainObjectType == 203 ||
+                 t.mainObjectType == 204 ) {
+                t.metadata[0] = static_cast<uint32_t>( cell.bitfield4 ) >> 3;
             }
 
             // Barriers and traveller tents: the barrier color is the low
             // 3 bits of the cell's extraInfo field; fheroes2 reads it from
             // tile.metadata()[0] (getBarrierColorFromTile).
             if ( t.mainObjectType == 247 || t.mainObjectType == 248 ) {
-                t.metadata[0] = ( cell.bitfield4 >> 3 ) & 7;
+                t.metadata[0] = ( static_cast<uint32_t>( cell.bitfield4 ) >> 3 ) & 7;
             }
 
             // Witch's huts: the taught secondary skill is stored in the
@@ -692,7 +681,7 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
             // tile.metadata()[0] (getSecondarySkillFromWitchsHut). The
             // original skill ids are 0-based, fheroes2's are +1.
             if ( t.mainObjectType == 213 ) {
-                t.metadata[0] = ( cell.bitfield4 >> 3 ) + 1;
+                t.metadata[0] = ( static_cast<uint32_t>( cell.bitfield4 ) >> 3 ) + 1;
             }
 
             // Campfires (and sea barrels): the loot — a non-gold resource
@@ -702,9 +691,9 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
             // fheroes2 reads the resource from metadata[0] and the count
             // from metadata[1] and adds count * 100 gold (getFundsFromTile).
             if ( t.mainObjectType == 136 ) {
-                const uint32_t packed = cell.bitfield4 >> 3;
-                if ( ( packed & 0x0F ) <= 5 ) {
-                    t.metadata[0] = 1u << ( packed & 0x0F );
+                const uint32_t packed = static_cast<uint32_t>( cell.bitfield4 ) >> 3;
+                if ( ( packed & 0x0Fu ) <= 5 ) {
+                    t.metadata[0] = 1u << ( packed & 0x0Fu );
                     t.metadata[1] = packed >> 4;
                 }
             }
@@ -760,16 +749,16 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
             parent[std::max( ra, rb )] = std::min( ra, rb );
     };
     const auto isCastleIcn = []( uint8_t icn ) { return icn == 35 || icn == 36 || icn == 37 || icn == 38; };
-    const auto isMountainIcn = []( uint8_t icn ) {
-        return ( icn >= 22 && icn <= 27 ) || icn == 31 || icn == 32;
+    const auto isTreeIcn = []( uint8_t icn ) {
+        return icn == 33 || icn == 34 || icn == 42 || icn == 43 || icn == 44 || icn == 49;
     };
-    const auto isTreeIcn = []( uint8_t icn ) { return icn == 33 || icn == 34 || icn == 42 || icn == 43 || icn == 44 || icn == 49; };
     const auto isTileIcn = []( uint8_t icn ) {
         return icn != fh::kIcnRoad && icn != fh::kIcnStream && icn != fh::kIcnFlag32 && icn != 29 /* EXTRAOVR */;
     };
 
     const size_t tileCount = world.tiles.size();
-    const auto forEachPart = [&]( const h2conv::WorldData::TileOut & t, const std::function<void( uint32_t, uint8_t, uint8_t )> & fn ) {
+    const auto forEachPart = [&]( const h2conv::WorldData::TileOut & t,
+                                  const std::function<void( uint32_t, uint8_t, uint8_t )> & fn ) {
         if ( t.mainIcnType != fh::kIcnUnknown )
             fn( t.mainUid, t.mainIcnType, t.mainIcnIndex );
         for ( const auto & p : t.groundParts )
@@ -784,7 +773,8 @@ void convertTiles( const Save & src, h2conv::WorldData & world, std::vector<uint
     };
     std::vector<std::vector<PartRef>> parts( tileCount );
     for ( size_t i = 0; i < tileCount; ++i ) {
-        forEachPart( world.tiles[i], [&]( uint32_t uid, uint8_t icn, uint8_t frame ) { parts[i].push_back( { uid, icn, frame } ); } );
+        forEachPart( world.tiles[i],
+                     [&]( uint32_t uid, uint8_t icn, uint8_t frame ) { parts[i].push_back( { uid, icn, frame } ); } );
     }
 
     const auto unionTilePair = [&]( const std::vector<PartRef> & a, const std::vector<PartRef> & b, bool vertical ) {
@@ -920,8 +910,7 @@ void fillResourceMetadata( h2conv::WorldData & world )
                 t.metadata[0] = 64; // Resource::GOLD
                 t.metadata[1] = 1000;
                 break;
-            default:
-                break;
+            default: break;
             }
             break;
         }
@@ -952,15 +941,15 @@ void fillResourceMetadata( h2conv::WorldData & world )
                 t.metadata[0] = 1; // random-level frames are not present in saves; fall back
             break;
         }
-        default:
-            break;
+        default: break;
         }
     }
 }
 
 // Second pass of Maps::World::updatePassabilities: adjusts the initial
 // per-tile passability based on neighbouring tiles.
-void finalizePassability( const h2conv::WorldData & world, const std::vector<uint16_t> & underHeroTypes, std::vector<uint16_t> & passability )
+void finalizePassability( const h2conv::WorldData & world, const std::vector<uint16_t> & underHeroTypes,
+                          std::vector<uint16_t> & passability )
 {
     const int w = world.width;
     const int h = world.height;
@@ -1068,20 +1057,20 @@ void finalizePassability( const h2conv::WorldData & world, const std::vector<uin
         const int tx = pos % w;
         const int ty = pos / w;
 
-        if ( ( p & 0x0001 ) && tx > 0 ) { // TOP_LEFT
+        if ( ( p & 0x0001u ) && tx > 0 ) { // TOP_LEFT
             const h2conv::WorldData::TileOut & left = tiles[pos - 1];
-            if ( isAnyTallObject( left, pos - 1 ) && ( passability[pos - 1] & 0x0002 ) == 0 )
-                p &= ~0x0001;
+            if ( isAnyTallObject( left, pos - 1 ) && ( passability[pos - 1] & 0x0002u ) == 0 )
+                p &= ~0x0001u;
         }
-        if ( ( p & 0x0004 ) && tx < w - 1 ) { // TOP_RIGHT
+        if ( ( p & 0x0004u ) && tx < w - 1 ) { // TOP_RIGHT
             const h2conv::WorldData::TileOut & right = tiles[pos + 1];
             if ( isAnyTallObject( right, pos + 1 ) && ( passability[pos + 1] & 0x0002 ) == 0 )
-                p &= ~0x0004;
+                p &= ~0x0004u;
         }
         passability[pos] = p;
 
         const uint16_t objectType = underHeroTypes[pos];
-        if ( objectType & 128 )
+        if ( objectType & 128u )
             continue;
         if ( isShadowTile( t ) )
             continue;
@@ -1122,7 +1111,7 @@ void finalizePassability( const h2conv::WorldData & world, const std::vector<uin
         }
 
         const uint16_t bottomType = underHeroTypes[pos + w];
-        if ( ( bottomType & 128 ) && ( passability[pos + w] & 0x0002 ) != 0 )
+        if ( ( bottomType & 128u ) && ( passability[pos + w] & 0x0002 ) != 0 )
             continue;
 
         int validBottomLayerObjects = 0;
@@ -1132,13 +1121,13 @@ void finalizePassability( const h2conv::WorldData & world, const std::vector<uin
             if ( part.icnType != fh::kIcnRoad && part.icnType != fh::kIcnStream && part.icnType != fh::kIcnFlag32 )
                 ++validBottomLayerObjects;
         }
-        const bool singleObjectTile
-            = ( validBottomLayerObjects == 0 ) && t.topParts.empty() && ( bottom.mainIcnType != t.mainIcnType );
+        const bool singleObjectTile =
+            ( validBottomLayerObjects == 0 ) && t.topParts.empty() && ( bottom.mainIcnType != t.mainIcnType );
 
-        if ( !singleObjectTile && !isDetached( pos, objectType ) && bottom.mainIcnType != fh::kIcnUnknown
-             && !isTransparentLayer( bottom.mainLayerType ) ) {
+        if ( !singleObjectTile && !isDetached( pos, objectType ) && bottom.mainIcnType != fh::kIcnUnknown &&
+             !isTransparentLayer( bottom.mainLayerType ) ) {
             const uint16_t correctedType = baseActionObjectType( bottomType );
-            if ( ( bottomType & 128 ) || ( correctedType & 128 ) ) {
+            if ( ( bottomType & 128u ) || ( correctedType & 128u ) ) {
                 if ( !isShortObject( bottomType ) && !isShortObject( correctedType ) )
                     p = 0;
                 passability[pos] = p;
@@ -1174,8 +1163,9 @@ void finalizePassability( const h2conv::WorldData & world, const std::vector<uin
                 }
             }
 
-            if ( !( isShortObject( bottomType )
-                    || ( !bottomContainsValidIcn && ( isCombinedObject( objectType ) || isCombinedObject( bottomType ) ) ) ) ) {
+            if ( !( isShortObject( bottomType ) ||
+                    ( !bottomContainsValidIcn &&
+                      ( isCombinedObject( objectType ) || isCombinedObject( bottomType ) ) ) ) ) {
                 p = 0;
             }
         }
@@ -1232,7 +1222,8 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
             playerColorBits[i] = mapColor( src.players[i].color );
     }
     auto isRealPlayer = [&]( int i ) {
-        if ( i < 0 || i >= 6 || i >= static_cast<int>( src.players.size() ) || i >= static_cast<int>( h.playerFactions.size() ) )
+        if ( i < 0 || i >= 6 || i >= static_cast<int>( src.players.size() ) ||
+             i >= static_cast<int>( h.playerFactions.size() ) )
             return false;
         return !h.playerDead[i] && h.playerFactions[i] <= 7 && playerColorBits[i] != 0;
     };
@@ -1396,11 +1387,11 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
         aliveMask |= cbit;
     for ( size_t i = 0; i < world.tiles.size() && i < src.mapRevealed.size(); ++i ) {
         uint8_t visibleColors = 0;
-        for ( int p = 0; p < 6; ++p ) {
+        for ( uint32_t p = 0; p < 6; ++p ) {
             if ( src.mapRevealed[i] & ( 1u << p ) )
                 visibleColors |= playerColorBits[p];
         }
-        world.tiles[i].fogColors = static_cast<uint8_t>( aliveMask & ~visibleColors & 0x3F );
+        world.tiles[i].fogColors = static_cast<uint8_t>( aliveMask & ~static_cast<uint32_t>( visibleColors ) & 0x3Fu );
     }
 
     // Boats.
@@ -1435,9 +1426,10 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
 
         for ( size_t i = 0; i < world.tiles.size(); ++i ) {
             const uint16_t ot = world.tiles[i].mainObjectType;
-            const bool capturable = ( ot == 163 || ot == 35 /* castle */ ) || ot == 151 /* mine */ || ot == 157 /* sawmill */
-                                    || ot == 129 /* alchemist lab */ || ot == 149 /* lighthouse */ || ot == 148 /* dragon city */
-                                    || ot == 192 /* abandoned mine */;
+            const bool capturable =
+                ( ot == 163 || ot == 35 /* castle */ ) || ot == 151 /* mine */ || ot == 157 /* sawmill */
+                || ot == 129 /* alchemist lab */ || ot == 149 /* lighthouse */ || ot == 148 /* dragon city */
+                || ot == 192 /* abandoned mine */;
             if ( !capturable )
                 continue;
 
@@ -1475,10 +1467,10 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
     // artifact ids are the original ones + 1.
     world.ultimateArtifactId = static_cast<int32_t>( src.ultimateArtifactIdx ) + 1;
     world.ultimateArtifactExt = 0;
-    world.ultimateArtifactIndex
-        = ( src.ultimateArtifactX >= 0 && src.ultimateArtifactY >= 0 )
-              ? static_cast<int32_t>( src.ultimateArtifactY ) * h.mapWidth + src.ultimateArtifactX
-              : -1;
+    world.ultimateArtifactIndex =
+        ( src.ultimateArtifactX >= 0 && src.ultimateArtifactY >= 0 )
+            ? static_cast<int32_t>( src.ultimateArtifactY ) * h.mapWidth + src.ultimateArtifactX
+            : -1;
     world.ultimateArtifactFound = false;
     world.ultimateArtifactOffsetX = 0;
     world.ultimateArtifactOffsetY = 0;
@@ -1561,7 +1553,8 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
             }
             if ( heroIdx >= 0 && heroIdx < kNumHeroes ) {
                 const Hero & hero = src.heroes[heroIdx];
-                if ( hero.ownerIdx == srcIdx && hero.x >= 0 && hero.x < h.mapWidth && hero.y >= 0 && hero.y < h.mapHeight ) {
+                if ( hero.ownerIdx == srcIdx && hero.x >= 0 && hero.x < h.mapWidth && hero.y >= 0 &&
+                     hero.y < h.mapHeight ) {
                     world.players[i].focusType = 1; // FOCUS_HEROES
                     world.players[i].focusIndex = hero.y * h.mapWidth + hero.x;
                 }

@@ -81,8 +81,7 @@ int convertFile( const std::string & input, const std::string & output )
         return 1;
     }
 
-    std::cout << input << " -> " << output << " ("
-              << save.header.mapWidth << 'x' << save.header.mapHeight << ", day "
+    std::cout << input << " -> " << output << " (" << save.header.mapWidth << 'x' << save.header.mapHeight << ", day "
               << save.header.day << ", " << static_cast<int>( save.header.numPlayers ) << " players, "
               << ( options.campaign ? "campaign" : "standard" ) << ')' << std::endl;
     return 0;
@@ -104,35 +103,34 @@ int main( int argc, char ** argv )
         const std::string arg = argv[i];
         if ( arg == "-o" && i + 1 < argc ) {
             outputs.push_back( argv[++i] );
-        }
-        else if ( arg == "--format" && i + 1 < argc ) {
+        } else if ( arg == "--format" && i + 1 < argc ) {
             const int v = std::atoi( argv[++i] );
             if ( v != 10032 && v != 10033 && v != 10034 ) {
                 std::cerr << "unsupported format " << argv[i] << " (use 10032, 10033 or 10034)" << std::endl;
                 return 1;
             }
             g_formatVersion = static_cast<uint16_t>( v );
-        }
-        else if ( isInputName( arg ) ) {
+        } else if ( isInputName( arg ) ) {
             inputs.push_back( arg );
-        }
-        else {
+        } else {
             outputs.push_back( arg );
         }
     }
 
     if ( inputs.empty() ) {
-        std::cout << "usage: homm2-to-fheroes2 [--format 10032|10033|10034] <input.GM1|GMC|GXC> [output.sav|savc] [more inputs...]" << std::endl;
+        std::cout << "usage: homm2-to-fheroes2 [--format 10032|10033|10034] <input.GM1|GMC|GXC> [output.sav|savc] "
+                     "[more inputs...]"
+                  << std::endl;
         return 1;
     }
 
     int rc = 0;
     for ( size_t i = 0; i < inputs.size(); ++i ) {
-        const std::string input = inputs[i];
+        const std::string & input = inputs[i];
         // Detect campaign from the extension before parsing, for the output
         // name; the parse will confirm it.
-        const bool looksLikeCampaign = input.size() >= 4
-                                       && ( input.compare( input.size() - 4, 4, ".GMC" ) == 0 || input.compare( input.size() - 4, 4, ".GXC" ) == 0 );
+        const bool looksLikeCampaign = input.size() >= 4 && ( input.compare( input.size() - 4, 4, ".GMC" ) == 0 ||
+                                                              input.compare( input.size() - 4, 4, ".GXC" ) == 0 );
         std::string output;
         if ( i < outputs.size() )
             output = outputs[i];

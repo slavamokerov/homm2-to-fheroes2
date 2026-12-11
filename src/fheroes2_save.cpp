@@ -12,35 +12,26 @@ namespace h2conv {
 namespace {
 
 class Writer {
-public:
-    void u8( uint8_t v )
-    {
-        _data.push_back( v );
-    }
+  public:
+    void u8( uint8_t v ) { _data.push_back( v ); }
 
     void u16( uint16_t v )
     {
-        _data.push_back( static_cast<uint8_t>( v >> 8 ) );
+        _data.push_back( static_cast<uint8_t>( static_cast<uint32_t>( v ) >> 8 ) );
         _data.push_back( static_cast<uint8_t>( v ) );
     }
 
-    void i16( int16_t v )
-    {
-        u16( static_cast<uint16_t>( v ) );
-    }
+    void i16( int16_t v ) { u16( static_cast<uint16_t>( v ) ); }
 
     void u32( uint32_t v )
     {
-        _data.push_back( static_cast<uint8_t>( v >> 24 ) );
-        _data.push_back( static_cast<uint8_t>( v >> 16 ) );
+        _data.push_back( static_cast<uint8_t>( v >> 24u ) );
+        _data.push_back( static_cast<uint8_t>( v >> 16u ) );
         _data.push_back( static_cast<uint8_t>( v >> 8 ) );
         _data.push_back( static_cast<uint8_t>( v ) );
     }
 
-    void i32( int32_t v )
-    {
-        u32( static_cast<uint32_t>( v ) );
-    }
+    void i32( int32_t v ) { u32( static_cast<uint32_t>( v ) ); }
 
     void str( const std::string & s )
     {
@@ -48,17 +39,11 @@ public:
         _data.insert( _data.end(), s.begin(), s.end() );
     }
 
-    void raw( const std::vector<uint8_t> & bytes )
-    {
-        _data.insert( _data.end(), bytes.begin(), bytes.end() );
-    }
+    void raw( const std::vector<uint8_t> & bytes ) { _data.insert( _data.end(), bytes.begin(), bytes.end() ); }
 
-    std::vector<uint8_t> take()
-    {
-        return std::move( _data );
-    }
+    std::vector<uint8_t> take() { return std::move( _data ); }
 
-private:
+  private:
     std::vector<uint8_t> _data;
 };
 
@@ -285,14 +270,15 @@ void writeFileInfo( Writer & w, const h2::Header & h, const ConvertOptions & opt
     w.u16( static_cast<uint16_t>( h.mapHeight ) );
     w.u8( h.difficulty8 );
     w.u8( 6 ); // kingdommax (always the maximum number of players)
-    for ( int i = 0; i < 6; ++i )
-        w.u8( ( h.playerFactions[i] <= 7 ) ? static_cast<uint8_t>( 1 << h.playerFactions[i] ) : 0 );
-    for ( int i = 0; i < 6; ++i )
+    for ( uint32_t i = 0; i < 6; ++i )
+        w.u8( ( h.playerFactions[i] <= 7 ) ? static_cast<uint8_t>( 1u << static_cast<uint32_t>( h.playerFactions[i] ) )
+                                           : 0 );
+    for ( uint32_t i = 0; i < 6; ++i )
         w.u8( 0 ); // unions
     uint8_t kingdomColors = 0;
-    for ( int i = 0; i < 6; ++i ) {
+    for ( uint32_t i = 0; i < 6; ++i ) {
         if ( !h.playerDead[i] )
-            kingdomColors |= static_cast<uint8_t>( 1 << i );
+            kingdomColors |= static_cast<uint8_t>( 1u << i );
     }
     w.u8( kingdomColors );
     w.u8( 0 ); // colorsAvailableForHumans
@@ -358,8 +344,7 @@ std::vector<uint8_t> serializeWorld( const WorldData & world, uint16_t formatVer
         if ( guardians.empty() ) {
             w.i32( 0 );
             w.u32( 0 );
-        }
-        else {
+        } else {
             w.i32( guardians[0].first );
             w.u32( guardians[0].second );
         }
@@ -385,7 +370,8 @@ std::vector<uint8_t> serializeWorld( const WorldData & world, uint16_t formatVer
     return w.take();
 }
 
-std::vector<uint8_t> buildSaveFile( const h2::Header & srcHeader, const WorldData & world, const ConvertOptions & options )
+std::vector<uint8_t> buildSaveFile( const h2::Header & srcHeader, const WorldData & world,
+                                    const ConvertOptions & options )
 {
     const uint32_t timestamp = static_cast<uint32_t>( time( nullptr ) );
 

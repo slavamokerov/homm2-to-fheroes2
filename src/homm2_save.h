@@ -179,8 +179,8 @@ struct MapCell {
     uint8_t objType = 0;
     uint16_t extraIdx = 0;
 
-    bool hasObject() const { return bitfield1 & 0x01; }
-    bool isRoad() const { return bitfield1 & 0x02; }
+    bool hasObject() const { return bitfield1 & 0x01u; }
+    bool isRoad() const { return bitfield1 & 0x02u; }
 };
 
 struct MapCellExtra {

@@ -45,30 +45,23 @@ void check( bool cond, const std::string & what )
 {
     if ( cond ) {
         std::cout << "  ok: " << what << std::endl;
-    }
-    else {
+    } else {
         std::cout << "  FAIL: " << what << std::endl;
         ++failures;
     }
 }
 
-uint16_t be16( const uint8_t * p )
-{
-    return static_cast<uint16_t>( ( p[0] << 8 ) | p[1] );
-}
+uint16_t be16( const uint8_t * p ) { return static_cast<uint16_t>( ( static_cast<uint32_t>( p[0] ) << 8 ) | p[1] ); }
 
 uint32_t be32( const uint8_t * p )
 {
-    return ( static_cast<uint32_t>( p[0] ) << 24 ) | ( static_cast<uint32_t>( p[1] ) << 16 )
-           | ( static_cast<uint32_t>( p[2] ) << 8 ) | static_cast<uint32_t>( p[3] );
+    return ( static_cast<uint32_t>( p[0] ) << 24 ) | ( static_cast<uint32_t>( p[1] ) << 16 ) |
+           ( static_cast<uint32_t>( p[2] ) << 8 ) | static_cast<uint32_t>( p[3] );
 }
 
 // The 13-bit "extraInfo" field of a homm2 map cell (bitfield4 holds 3 flag
 // bits in the low positions; extraInfo is the remainder).
-uint32_t extraInfo( const h2::MapCell & cell )
-{
-    return static_cast<uint32_t>( cell.bitfield4 >> 3 );
-}
+uint32_t extraInfo( const h2::MapCell & cell ) { return static_cast<uint32_t>( cell.bitfield4 >> 3 ); }
 
 // Checks the structural invariants of the produced fheroes2 world. These are
 // the layout traps discovered while fixing save-load failures (see
@@ -102,9 +95,11 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
                     ++badHeroId;
             }
         }
-        check( badCastle == 0, "kingdom castleIndices point to OBJ_CASTLE tiles (" + std::to_string( badCastle ) + " bad)" );
+        check( badCastle == 0,
+               "kingdom castleIndices point to OBJ_CASTLE tiles (" + std::to_string( badCastle ) + " bad)" );
         check( badHeroId == 0, "kingdom heroIndices are valid id 1..72 (" + std::to_string( badHeroId ) + " bad)" );
-        check( noCastleTile == 0, "kingdom castleIndices in bounds (" + std::to_string( noCastleTile ) + " out of range)" );
+        check( noCastleTile == 0,
+               "kingdom castleIndices in bounds (" + std::to_string( noCastleTile ) + " out of range)" );
     }
 
     // Players: ST_INGAME (0x2000) must be set for every player and exactly
@@ -124,14 +119,14 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
                 humanColor = p.color;
             }
         }
-        const uint8_t curColor = ( save.header.curPlayer < 6 && save.header.curPlayer < static_cast<int>( save.players.size() ) )
-                                     ? h2::mapColor( save.players[static_cast<size_t>( save.header.curPlayer )].color )
-                                     : 0;
+        const uint8_t curColor =
+            ( save.header.curPlayer < 6 && save.header.curPlayer < static_cast<int>( save.players.size() ) )
+                ? h2::mapColor( save.players[static_cast<size_t>( save.header.curPlayer )].color )
+                : 0;
         if ( humans == 1 ) {
             if ( humanColor != curColor )
                 humanColorOk = false;
-        }
-        else {
+        } else {
             humanColorOk = false;
         }
         check( noIngame == 0, "player modes have ST_INGAME (" + std::to_string( noIngame ) + " missing)" );
@@ -148,7 +143,9 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
     // Race::isEvilRace (race.cpp assert — issue #1).
     {
         static const uint8_t kFh2ColorOrder[6] = { 0x01, 0x02, 0x04, 0x08, 0x10, 0x20 };
-        const auto isRace = []( int32_t race ) { return race == 1 || race == 2 || race == 4 || race == 8 || race == 16 || race == 32; };
+        const auto isRace = []( int32_t race ) {
+            return race == 1 || race == 2 || race == 4 || race == 8 || race == 16 || race == 32;
+        };
         const auto popcount = []( uint8_t v ) {
             int n = 0;
             while ( v != 0 ) {
@@ -190,7 +187,8 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
         for ( const auto & p : world.players ) {
             int srcIdx = -1;
             for ( int i = 0; i < 6; ++i ) {
-                if ( i >= static_cast<int>( save.players.size() ) || i >= static_cast<int>( save.header.playerFactions.size() ) )
+                if ( i >= static_cast<int>( save.players.size() ) ||
+                     i >= static_cast<int>( save.header.playerFactions.size() ) )
                     continue;
                 if ( save.header.playerDead[static_cast<size_t>( i )] )
                     continue;
@@ -206,7 +204,8 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
             if ( h2::mapRace( save.header.playerFactions[static_cast<size_t>( srcIdx )] ) != p.race )
                 ++raceMismatch;
         }
-        check( raceMismatch == 0, "player race matches the original faction (" + std::to_string( raceMismatch ) + " mismatched)" );
+        check( raceMismatch == 0,
+               "player race matches the original faction (" + std::to_string( raceMismatch ) + " mismatched)" );
     }
 
     // Kingdoms: lostTownDays must be non-zero for live kingdoms (0 makes
@@ -263,10 +262,12 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
                     ++badUpgrade;
             }
             const uint32_t guildLevels = ( c.builtBuildings >> 14 ) & 0x1F; // bits 14..18 = guild levels 1..5
-            if ( guildLevels != 0 && guildLevels != 1 && guildLevels != 3 && guildLevels != 7 && guildLevels != 15 && guildLevels != 31 )
+            if ( guildLevels != 0 && guildLevels != 1 && guildLevels != 3 && guildLevels != 7 && guildLevels != 15 &&
+                 guildLevels != 31 )
                 ++badGuild;
         }
-        check( badUpgrade == 0, "every dwelling upgrade has its base built (" + std::to_string( badUpgrade ) + " bad)" );
+        check( badUpgrade == 0,
+               "every dwelling upgrade has its base built (" + std::to_string( badUpgrade ) + " bad)" );
         check( badGuild == 0, "mage guild levels are exactly 1..N (" + std::to_string( badGuild ) + " bad)" );
     }
 
@@ -333,8 +334,7 @@ void verifyObjectMetadata( const h2::Save & save, const h2conv::WorldData & worl
         case 213: // OBJ_WITCHS_HUT: skill = extra + 1
             note( "witch's hut skill == extra + 1", t.metadata[0] == extra + 1 );
             break;
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -381,8 +381,7 @@ void verifyUidSeparation( const h2conv::WorldData & world )
             if ( it == uidPositions.end() ) {
                 uidPositions[uid] = { x, y };
                 uidIsChest[uid] = ( t.mainObjectType == 134 );
-            }
-            else {
+            } else {
                 // Same UID on two tiles: only legal for a multi-tile object
                 // (e.g. two cast-of-one treasure chest frames). A chest and a
                 // resource sharing a UID is always a bug.
@@ -412,7 +411,8 @@ void verifyUidSeparation( const h2conv::WorldData & world )
                 ++adjacentConflict;
         }
     }
-    check( adjacentConflict == 0, "adjacent chest/resource tiles have distinct UIDs (" + std::to_string( adjacentConflict ) + " conflicts)" );
+    check( adjacentConflict == 0,
+           "adjacent chest/resource tiles have distinct UIDs (" + std::to_string( adjacentConflict ) + " conflicts)" );
 }
 
 // Reads the filename string (the 2nd string after the version) from a
@@ -731,7 +731,8 @@ void testSyntheticRandomFaction()
         h2conv::ConvertOptions options;
         options.formatVersion = 10034;
         check( h2::convert( save, world, options ), "convert synthetic random-faction save" );
-        check( world.players.size() == 1, "synthetic: exactly one player (" + std::to_string( world.players.size() ) + ")" );
+        check( world.players.size() == 1,
+               "synthetic: exactly one player (" + std::to_string( world.players.size() ) + ")" );
         if ( !world.players.empty() ) {
             check( world.players[0].race == 0x04, "synthetic: RAND resolved from the owned castle (0x04 Sorceress)" );
             check( world.players[0].control == 1, "synthetic: human control" );
@@ -772,9 +773,11 @@ void testSyntheticRandomFaction()
         h2conv::ConvertOptions options;
         options.formatVersion = 10034;
         check( h2::convert( save, world, options ), "convert synthetic random-faction save (hero)" );
-        check( world.players.size() == 1, "synthetic hero: exactly one player (" + std::to_string( world.players.size() ) + ")" );
+        check( world.players.size() == 1,
+               "synthetic hero: exactly one player (" + std::to_string( world.players.size() ) + ")" );
         if ( !world.players.empty() )
-            check( world.players[0].race == 0x20, "synthetic hero: RAND resolved from the current hero (0x20 Necromancer)" );
+            check( world.players[0].race == 0x20,
+                   "synthetic hero: RAND resolved from the current hero (0x20 Necromancer)" );
     }
 
     // Case 3: MULTI faction and nothing to resolve from — Knight fallback.
@@ -787,7 +790,8 @@ void testSyntheticRandomFaction()
         h2conv::ConvertOptions options;
         options.formatVersion = 10034;
         check( h2::convert( save, world, options ), "convert synthetic multi-faction save" );
-        check( world.players.size() == 1, "synthetic multi: exactly one player (" + std::to_string( world.players.size() ) + ")" );
+        check( world.players.size() == 1,
+               "synthetic multi: exactly one player (" + std::to_string( world.players.size() ) + ")" );
         if ( !world.players.empty() )
             check( world.players[0].race == 0x01, "synthetic multi: unresolved MULTI falls back to Knight (0x01)" );
     }
@@ -840,7 +844,8 @@ int main()
         check( mapColor( 3 ) == 0x08, "color yellow" );
         check( mapColor( 4 ) == 0x10, "color orange" );
         check( mapColor( 5 ) == 0x20, "color purple" );
-        check( mapBuildings( 0x38, 1 ) == ( 0x00000004 | 0x00000008 | 0x00080000 | 0x00004000 ), "buildings base set + guild 1" );
+        check( mapBuildings( 0x38, 1 ) == ( 0x00000004u | 0x00000008u | 0x00080000u | 0x00004000u ),
+               "buildings base set + guild 1" );
         check( ( mapBuildings( 1u << 25, 1 ) & 0x04000000 ) != 0, "buildings cottage upgrade bit" );
     }
 
