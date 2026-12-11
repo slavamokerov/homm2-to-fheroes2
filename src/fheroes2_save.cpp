@@ -286,7 +286,7 @@ void writeFileInfo( Writer & w, const h2::Header & h, const ConvertOptions & opt
     w.u8( h.difficulty8 );
     w.u8( 6 ); // kingdommax (always the maximum number of players)
     for ( int i = 0; i < 6; ++i )
-        w.u8( ( h.playerFactions[i] <= 5 ) ? static_cast<uint8_t>( 1 << h.playerFactions[i] ) : 0 );
+        w.u8( ( h.playerFactions[i] <= 7 ) ? static_cast<uint8_t>( 1 << h.playerFactions[i] ) : 0 );
     for ( int i = 0; i < 6; ++i )
         w.u8( 0 ); // unions
     uint8_t kingdomColors = 0;

@@ -31,7 +31,7 @@ most identifiers are shifted by +1:
 | Secondary skills | 0–13 | +1 (0=Pathfinding → 1=PATHFINDING …) |
 | Spells | 0–64 | +1 (0=Fireball → 1=FIREBALL … 64=SetWaterGuardian → 65=SETWGUARDIAN) |
 | Artifacts | 0–102 | +1 (0=UltimateBook → 1=ULTIMATE_BOOK; 81=MagicBook → 82=MAGIC_BOOK; 86=SpellScroll → 87=SPELL_SCROLL …) |
-| Race/faction | 0–5 | bitmask `1 << faction` (0=Knight → KNGT=1, 1=Barbarian → BARB=2, 2=Sorceress → SORC=4, 3=Warlock → WRLK=8, 4=Wizard → WZRD=16, 5=Necromancer → NECR=32) |
+| Race/faction | 0–5, 6, 7 | 0–5 → bitmask `1 << faction` (0=Knight → KNGT=1, 1=Barbarian → BARB=2, 2=Sorceress → SORC=4, 3=Warlock → WRLK=8, 4=Wizard → WZRD=16, 5=Necromancer → NECR=32); 6 → MULT=0x40; 7 → RAND=0x80. For players whose header faction is multi/random the concrete race is recovered from the first owned castle or the current hero (the original resolved it at scenario start) |
 | Player color | 0–5 | bitmask `1 << color` (0=blue → BLUE=1 … 5=purple → PURPLE=32) |
 | Castle buildings | bitmask | bit-to-bit mapping by building type (see [§5.3](#53-castles)) |
 

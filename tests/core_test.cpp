@@ -139,6 +139,76 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
         check( humanColorOk, "human player color matches mapColor(curPlayer)" );
     }
 
+    // Players: the records must be written in the order fheroes2 reads them
+    // (PlayerColorsVector: BLUE, GREEN, RED, YELLOW, ORANGE, PURPLE) and each
+    // must carry a valid single-race bitmask. Original campaign saves keep
+    // faction 0xFF (and sometimes color 0xFF) in the slots that are not part
+    // of the scenario; those slots are excluded from the save entirely, so no
+    // player can end up with Race::NONE, which fheroes2 rejects in
+    // Race::isEvilRace (race.cpp assert — issue #1).
+    {
+        static const uint8_t kFh2ColorOrder[6] = { 0x04, 0x02, 0x01, 0x08, 0x10, 0x20 };
+        const auto isRace = []( int32_t race ) { return race == 1 || race == 2 || race == 4 || race == 8 || race == 16 || race == 32; };
+        const auto popcount = []( uint8_t v ) {
+            int n = 0;
+            while ( v != 0 ) {
+                n += v & 1;
+                v >>= 1;
+            }
+            return n;
+        };
+        int badOrder = 0;
+        int badRace = 0;
+        int badColor = 0;
+        size_t next = 0;
+        for ( uint8_t cbit : kFh2ColorOrder ) {
+            if ( ( world.playersColors & cbit ) == 0 )
+                continue;
+            if ( next >= world.players.size() || world.players[next].color != cbit )
+                ++badOrder;
+            ++next;
+        }
+        if ( next != world.players.size() )
+            ++badOrder;
+        for ( const auto & p : world.players ) {
+            if ( p.color == 0 )
+                ++badColor;
+            if ( !isRace( p.race ) )
+                ++badRace;
+        }
+        check( badOrder == 0, "player records in fheroes2 color order (" + std::to_string( badOrder ) + " misplaced)" );
+        check( badRace == 0, "every player has a valid race bitmask (" + std::to_string( badRace ) + " bad)" );
+        check( badColor == 0, "no player record has color NONE (" + std::to_string( badColor ) + ")" );
+        check( world.players.size() == static_cast<size_t>( popcount( world.playersColors ) ),
+               "player count matches the colors bitmask" );
+
+        // Each record's race must come from the original faction of the slot
+        // with this color (the first alive slot with a valid faction). Slots
+        // with a multi/random (6/7) faction get their race resolved from
+        // castles/heroes — covered by the synthetic test instead.
+        int raceMismatch = 0;
+        for ( const auto & p : world.players ) {
+            int srcIdx = -1;
+            for ( int i = 0; i < 6; ++i ) {
+                if ( i >= static_cast<int>( save.players.size() ) || i >= static_cast<int>( save.header.playerFactions.size() ) )
+                    continue;
+                if ( save.header.playerDead[static_cast<size_t>( i )] )
+                    continue;
+                if ( save.header.playerFactions[static_cast<size_t>( i )] > 7 )
+                    continue;
+                if ( h2::mapColor( save.players[static_cast<size_t>( i )].color ) != p.color )
+                    continue;
+                srcIdx = i;
+                break;
+            }
+            if ( srcIdx < 0 || save.header.playerFactions[static_cast<size_t>( srcIdx )] > 5 )
+                continue;
+            if ( h2::mapRace( save.header.playerFactions[static_cast<size_t>( srcIdx )] ) != p.race )
+                ++raceMismatch;
+        }
+        check( raceMismatch == 0, "player race matches the original faction (" + std::to_string( raceMismatch ) + " mismatched)" );
+    }
+
     // Kingdoms: lostTownDays must be non-zero for live kingdoms (0 makes
     // fheroes2 eliminate the kingdom on the first new day). Empty/neutral
     // records (color == 0) are allowed to have 0.
@@ -580,6 +650,105 @@ void testSlugfestReference()
     check( passabilityDiffs <= 30, "reference passability match (" + std::to_string( passabilityDiffs ) + " diffs)" );
 }
 
+// Synthetic save that reproduces issue #1: the original stores 7 (random)
+// as the human player's map-header faction; the concrete race was already
+// resolved by the original game and must be recovered from the player's
+// owned castle / current hero. A Race::NONE (0) player record makes
+// fheroes2 crash in Race::isEvilRace (race.cpp assert).
+void testSyntheticRandomFaction()
+{
+    std::cout << "synthetic random faction" << std::endl;
+
+    h2::Save save;
+    save.header.mapWidth = 8;
+    save.header.mapHeight = 8;
+    save.header.playerDead.assign( 6, 0 );
+    save.header.playerFactions = { 7, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
+    save.header.playerNames.assign( 6, "Player" );
+    save.header.curPlayer = 0;
+    save.players.resize( 6 );
+    for ( int i = 0; i < 6; ++i ) {
+        h2::Player & p = save.players[static_cast<size_t>( i )];
+        p.color = static_cast<uint8_t>( i );
+        p.resources.assign( 7, 0 );
+        p.heroesOwned.assign( 8, -1 );
+        p.castlesOwned.assign( 72, -1 );
+    }
+    save.tiles.resize( static_cast<size_t>( save.header.mapWidth ) * save.header.mapHeight );
+
+    // Case 1: RAND resolved from the first owned castle (faction 2 -> SORC).
+    {
+        h2::Castle c;
+        c.exists = 1;
+        c.ownerIdx = 0;
+        c.factionID = 2;
+        c.x = 3;
+        c.y = 4;
+        c.garrison.creatureTypes.assign( 5, -1 );
+        c.garrison.quantities.assign( 5, 0 );
+        c.dwellingCounts.assign( 12, 0 );
+        save.castles.push_back( c );
+        save.players[0].castlesOwned[0] = 0;
+    }
+
+    {
+        h2conv::WorldData world;
+        h2conv::ConvertOptions options;
+        options.formatVersion = 10034;
+        check( h2::convert( save, world, options ), "convert synthetic random-faction save" );
+        check( world.players.size() == 1, "synthetic: exactly one player (" + std::to_string( world.players.size() ) + ")" );
+        if ( !world.players.empty() ) {
+            check( world.players[0].race == 0x04, "synthetic: RAND resolved from the owned castle (0x04 Sorceress)" );
+            check( world.players[0].control == 1, "synthetic: human control" );
+            check( world.players[0].color == 0x04, "synthetic: blue player" );
+        }
+    }
+
+    // Case 2: no castle — RAND resolved from the current hero (faction 5 -> NECR).
+    save.castles.clear();
+    save.players[0].castlesOwned.assign( 72, -1 );
+    {
+        h2::Hero hr;
+        hr.ownerIdx = 0;
+        hr.factionID = 5;
+        hr.heroID = 0;
+        hr.primarySkills.resize( 4, 0 );
+        hr.secondarySkillIdx.assign( 14, 0 );
+        hr.secondarySkillLevel.assign( 14, 0 );
+        hr.spellsLearned.assign( 65, 0 );
+        hr.army.creatureTypes.assign( 5, -1 );
+        hr.army.quantities.assign( 5, 0 );
+        hr.artifacts.assign( 14, -1 );
+        save.heroes.push_back( hr );
+        save.players[0].curHeroIdx = 0;
+    }
+
+    {
+        h2conv::WorldData world;
+        h2conv::ConvertOptions options;
+        options.formatVersion = 10034;
+        check( h2::convert( save, world, options ), "convert synthetic random-faction save (hero)" );
+        check( world.players.size() == 1, "synthetic hero: exactly one player (" + std::to_string( world.players.size() ) + ")" );
+        if ( !world.players.empty() )
+            check( world.players[0].race == 0x20, "synthetic hero: RAND resolved from the current hero (0x20 Necromancer)" );
+    }
+
+    // Case 3: MULTI faction and nothing to resolve from — Knight fallback.
+    save.heroes.clear();
+    save.players[0].curHeroIdx = -1;
+    save.header.playerFactions[0] = 6;
+
+    {
+        h2conv::WorldData world;
+        h2conv::ConvertOptions options;
+        options.formatVersion = 10034;
+        check( h2::convert( save, world, options ), "convert synthetic multi-faction save" );
+        check( world.players.size() == 1, "synthetic multi: exactly one player (" + std::to_string( world.players.size() ) + ")" );
+        if ( !world.players.empty() )
+            check( world.players[0].race == 0x01, "synthetic multi: unresolved MULTI falls back to Knight (0x01)" );
+    }
+}
+
 } // namespace
 
 int main()
@@ -604,6 +773,8 @@ int main()
 
     testSlugfestReference();
 
+    testSyntheticRandomFaction();
+
     // ID mapping spot checks.
     {
         using h2::mapBuildings;
@@ -615,6 +786,9 @@ int main()
         check( mapCreature( -1 ) == 0, "creature empty -> UNKNOWN" );
         check( mapRace( 0 ) == 0x01, "race Knight" );
         check( mapRace( 5 ) == 0x20, "race Necromancer" );
+        check( mapRace( 6 ) == 0x40, "race Multi" );
+        check( mapRace( 7 ) == 0x80, "race Random" );
+        check( mapRace( 0xFF ) == 0, "race none" );
         // Full color table (HoMM2 index -> fheroes2 PlayerColor bit).
         check( mapColor( 0 ) == 0x04, "color blue" );
         check( mapColor( 1 ) == 0x02, "color green" );

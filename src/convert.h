@@ -17,7 +17,8 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
 // Utility: original creature id -> fheroes2 monster id.
 int32_t mapCreature( int8_t id );
 
-// Utility: original faction (0..5) -> fheroes2 race bitmask.
+// Utility: original faction -> fheroes2 race bitmask. Original semantics:
+// 0..5 fixed, 6 multi, 7 random; anything else maps to 0 (NONE).
 int32_t mapRace( uint8_t faction );
 
 // Utility: original color index (0..5) -> fheroes2 color bitmask.
