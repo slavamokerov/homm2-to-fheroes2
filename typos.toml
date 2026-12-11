@@ -1,0 +1,9 @@
+# Typo exceptions, each with a reason. The gate must fail on any new typo:
+# verify with `printf 'fn teh() {}\n' > zz.cpp && typos zz.cpp` (exits non-zero).
+
+[default.extend-words]
+sav = "sav"   # fheroes2 save file extension (.sav / .savc), referenced everywhere
+Wel = "Wel"   # fragment of "Wel2", the original game's name for the resource silo
+
+[default.extend-identifiers]
+ot = "ot" # local variable for "object type" (convert.cpp, core_test.cpp)
