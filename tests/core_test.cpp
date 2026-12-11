@@ -147,7 +147,7 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
     // player can end up with Race::NONE, which fheroes2 rejects in
     // Race::isEvilRace (race.cpp assert — issue #1).
     {
-        static const uint8_t kFh2ColorOrder[6] = { 0x04, 0x02, 0x01, 0x08, 0x10, 0x20 };
+        static const uint8_t kFh2ColorOrder[6] = { 0x01, 0x02, 0x04, 0x08, 0x10, 0x20 };
         const auto isRace = []( int32_t race ) { return race == 1 || race == 2 || race == 4 || race == 8 || race == 16 || race == 32; };
         const auto popcount = []( uint8_t v ) {
             int n = 0;
@@ -238,6 +238,36 @@ void verifyWorldStructure( const h2::Save & save, const h2conv::WorldData & worl
                 ++badArtifacts;
         check( badDwelling == 0, "castle dwellingCounts size == 6 (" + std::to_string( badDwelling ) + " bad)" );
         check( badArtifacts == 0, "hero artifacts <= 14 slots (" + std::to_string( badArtifacts ) + " bad)" );
+    }
+
+    // Castles: fheroes2 asserts (Castle::_isExactBuildingBuilt, castle.cpp)
+    // that every built dwelling upgrade has its base dwelling built, and
+    // that the mage guild bits are exactly the levels 1..N. The original
+    // save clears the base bit when an upgrade is bought (Ironfist
+    // town.cpp), so the converter must re-add it — the converted campaign
+    // save crashed on this invariant (issue #1 follow-up).
+    {
+        static const std::pair<uint32_t, uint32_t> kUpgradeBase[] = {
+            { 0x04000000, 0x00200000 },                 // U2 -> M2
+            { 0x08000000, 0x00400000 },                 // U3 -> M3
+            { 0x10000000, 0x00800000 },                 // U4 -> M4
+            { 0x20000000, 0x01000000 },                 // U5 -> M5
+            { 0x40000000, 0x02000000 },                 // U6 -> M6
+            { 0x80000000, 0x02000000 | 0x40000000 },    // U7 -> M6 & U6
+        };
+        int badUpgrade = 0;
+        int badGuild = 0;
+        for ( const auto & c : world.castles ) {
+            for ( const auto & [upgrade, base] : kUpgradeBase ) {
+                if ( ( c.builtBuildings & upgrade ) != 0 && ( c.builtBuildings & base ) != base )
+                    ++badUpgrade;
+            }
+            const uint32_t guildLevels = ( c.builtBuildings >> 14 ) & 0x1F; // bits 14..18 = guild levels 1..5
+            if ( guildLevels != 0 && guildLevels != 1 && guildLevels != 3 && guildLevels != 7 && guildLevels != 15 && guildLevels != 31 )
+                ++badGuild;
+        }
+        check( badUpgrade == 0, "every dwelling upgrade has its base built (" + std::to_string( badUpgrade ) + " bad)" );
+        check( badGuild == 0, "mage guild levels are exactly 1..N (" + std::to_string( badGuild ) + " bad)" );
     }
 
     // Recruit slots: empty slot is UNKNOWN (id 0), never -1.
@@ -677,6 +707,10 @@ void testSyntheticRandomFaction()
     save.tiles.resize( static_cast<size_t>( save.header.mapWidth ) * save.header.mapHeight );
 
     // Case 1: RAND resolved from the first owned castle (faction 2 -> SORC).
+    // The castle has only the dwelling-2 upgrade bit set (the original
+    // clears the base bit when an upgrade is bought), so the converter must
+    // re-add the base dwelling; the 12 original creature counters are merged
+    // per level.
     {
         h2::Castle c;
         c.exists = 1;
@@ -684,9 +718,10 @@ void testSyntheticRandomFaction()
         c.factionID = 2;
         c.x = 3;
         c.y = 4;
+        c.buildingsBuilt = 1u << 25;
         c.garrison.creatureTypes.assign( 5, -1 );
         c.garrison.quantities.assign( 5, 0 );
-        c.dwellingCounts.assign( 12, 0 );
+        c.dwellingCounts = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
         save.castles.push_back( c );
         save.players[0].castlesOwned[0] = 0;
     }
@@ -700,7 +735,16 @@ void testSyntheticRandomFaction()
         if ( !world.players.empty() ) {
             check( world.players[0].race == 0x04, "synthetic: RAND resolved from the owned castle (0x04 Sorceress)" );
             check( world.players[0].control == 1, "synthetic: human control" );
-            check( world.players[0].color == 0x04, "synthetic: blue player" );
+            check( world.players[0].color == 0x01, "synthetic: blue player" );
+        }
+        check( world.castles.size() == 1, "synthetic: one castle (" + std::to_string( world.castles.size() ) + ")" );
+        if ( !world.castles.empty() ) {
+            const auto & c = world.castles[0];
+            const uint32_t expectedBuildings = 0x00200000 | 0x04000000;
+            check( ( c.builtBuildings & expectedBuildings ) == expectedBuildings,
+                   "synthetic: original upgrade bit re-adds the base dwelling" );
+            const std::vector<uint32_t> expectedCounts = { 1, 9, 11, 13, 15, 29 };
+            check( c.dwellingCounts == expectedCounts, "synthetic: dwelling counts merged per level" );
         }
     }
 
@@ -790,9 +834,9 @@ int main()
         check( mapRace( 7 ) == 0x80, "race Random" );
         check( mapRace( 0xFF ) == 0, "race none" );
         // Full color table (HoMM2 index -> fheroes2 PlayerColor bit).
-        check( mapColor( 0 ) == 0x04, "color blue" );
+        check( mapColor( 0 ) == 0x01, "color blue" );
         check( mapColor( 1 ) == 0x02, "color green" );
-        check( mapColor( 2 ) == 0x01, "color red" );
+        check( mapColor( 2 ) == 0x04, "color red" );
         check( mapColor( 3 ) == 0x08, "color yellow" );
         check( mapColor( 4 ) == 0x10, "color orange" );
         check( mapColor( 5 ) == 0x20, "color purple" );

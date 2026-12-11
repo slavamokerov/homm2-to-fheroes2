@@ -29,22 +29,27 @@ int32_t mapRace( uint8_t faction )
 uint8_t mapColor( uint8_t color )
 {
     // HoMM2 playerData.color (0=blue,1=green,2=red,3=yellow,4=orange,5=purple)
-    // -> fheroes2 PlayerColor bit (RED=1,GREEN=2,BLUE=4,YELLOW=8,ORANGE=16,PURPLE=32).
-    static const uint8_t kMap[6] = { 0x04, 0x02, 0x01, 0x08, 0x10, 0x20 };
+    // -> fheroes2 PlayerColor bit (BLUE=1,GREEN=2,RED=4,YELLOW=8,ORANGE=16,PURPLE=32).
+    // The original color index coincides with the bit position.
     if ( color > 5 )
         return 0;
-    return kMap[color];
+    return static_cast<uint8_t>( 1u << color );
 }
 
 uint32_t mapBuildings( uint32_t homm2Flags, uint8_t mageGuildLevel )
 {
-    // homm2 bit -> fheroes2 bit. Verified on saves: bit 25 is the
-    // Dwelling-2 upgrade (Cottage), etc.
+    // homm2 bit -> fheroes2 bit. The original building enum (see Ironfist
+    // town_globals.h) and the original save semantics (Ironfist town.cpp:
+    // buying an upgrade CLEARS the base dwelling bit) drive the mapping:
+    // bits 25..30 are the dwelling upgrades, and because the original drops
+    // the base bit when the upgrade is built, the fheroes2 mask must carry
+    // both the base dwelling and the upgrade (fheroes2 asserts the base is
+    // built for every upgrade in Castle::_isExactBuildingBuilt).
     static const uint32_t kTable[] = {
         0x00000000, // 0: Mage Guild (levels written separately)
         0x00000001, // 1: Thieves' Guild
         0x00000002, // 2: Tavern
-        0x00000004, // 3: Shipyard
+        0x00000004, // 3: Shipyard (dock)
         0x00000008, // 4: Well
         0x00080000, // 5: Tent
         0x00000800, // 6: Castle
@@ -55,23 +60,23 @@ uint32_t mapBuildings( uint32_t homm2Flags, uint8_t mageGuildLevel )
         0x00000100, // 11: Wel2 (resource silo)
         0x00000200, // 12: Moat
         0x00000400, // 13: Spec (fortifications etc.)
-        0x00002000, // 14: Shrine (PoL)
+        0x00000000, // 14: Boat (no fheroes2 building equivalent)
         0x00001000, // 15: Captain's Quarters
-        0x00000000, // 16: (unused)
-        0x00000000, // 17: (unused)
-        0x00000000, // 18: (unused)
+        0x00000000, // 16: EXT_0 (expansion-specific buildings)
+        0x00000000, // 17: EXT_1
+        0x00000000, // 18: EXT_2
         0x00100000, // 19: Dwelling 1
         0x00200000, // 20: Dwelling 2
         0x00400000, // 21: Dwelling 3
         0x00800000, // 22: Dwelling 4
         0x01000000, // 23: Dwelling 5
         0x02000000, // 24: Dwelling 6
-        0x04000000, // 25: Dwelling 2 upgrade
-        0x08000000, // 26: Dwelling 3 upgrade
-        0x10000000, // 27: Dwelling 4 upgrade
-        0x20000000, // 28: Dwelling 5 upgrade
-        0x40000000, // 29: Dwelling 6 upgrade
-        0x80000000, // 30: Dwelling 6 upgrade 2
+        0x00200000 | 0x04000000, // 25: Dwelling 2 upgrade -> M2 | U2
+        0x00400000 | 0x08000000, // 26: Dwelling 3 upgrade -> M3 | U3
+        0x00800000 | 0x10000000, // 27: Dwelling 4 upgrade -> M4 | U4
+        0x01000000 | 0x20000000, // 28: Dwelling 5 upgrade -> M5 | U5
+        0x02000000 | 0x40000000, // 29: Dwelling 6 upgrade -> M6 | U6
+        0x02000000 | 0x40000000 | 0x80000000, // 30: Dwelling 6 upgrade 2 (Black Dragon) -> M6 | U6 | U7
     };
 
     uint32_t out = 0;
@@ -408,13 +413,18 @@ void convertCastle( const Castle & src, h2conv::WorldData::CastleOut & out, uint
         }
     }
     for ( int i = 0; i < 6; ++i ) {
-        // fheroes2 keeps 6 dwelling slots; the original stores the base and
-        // upgraded dwellings separately (12 values), so merge them.
+        // fheroes2 keeps 6 dwelling slots (one per level); the original
+        // stores the counts per building bit (12 values):
+        // [D1..D6, U2..U7] — slot i holds level i's base dwelling and slot
+        // 6 + (i - 1) its upgrade (the level-6 upgrade adds a second slot
+        // 11). Merge them per level.
         uint32_t count = 0;
         if ( i < static_cast<int>( src.dwellingCounts.size() ) )
             count += src.dwellingCounts[i];
-        if ( i + 6 < static_cast<int>( src.dwellingCounts.size() ) )
-            count += src.dwellingCounts[i + 6];
+        if ( i >= 1 && i + 5 < static_cast<int>( src.dwellingCounts.size() ) )
+            count += src.dwellingCounts[i + 5];
+        if ( i == 5 && 11 < static_cast<int>( src.dwellingCounts.size() ) )
+            count += src.dwellingCounts[11];
         out.dwellingCounts.push_back( count );
     }
     for ( int i = 0; i < 5; ++i ) {
@@ -1491,7 +1501,7 @@ bool convert( const Save & src, h2conv::WorldData & world, h2conv::ConvertOption
     // GREEN, RED, YELLOW, ORANGE, PURPLE — see Players::operator>>); writing
     // them in bit order swaps the records between colors whenever fewer than
     // six players are alive (every campaign save).
-    static const uint8_t kFh2ColorOrder[6] = { 0x04, 0x02, 0x01, 0x08, 0x10, 0x20 };
+    static const uint8_t kFh2ColorOrder[6] = { 0x01, 0x02, 0x04, 0x08, 0x10, 0x20 };
     for ( uint8_t cbit : kFh2ColorOrder ) {
         if ( aliveColors.count( cbit ) == 0 )
             continue;
