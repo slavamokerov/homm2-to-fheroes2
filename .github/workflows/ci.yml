@@ -67,7 +67,7 @@ jobs:
         run: ./build-fuzz/fuzz_convert -max_total_time=120 tests/fixtures
       - name: Upload findings
         if: failure()
-        uses: actions/upload-artifact@65c4c4a1ddee5b62f6a3e8898d1a0e4d5c0b8e7b # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fuzz-findings
           path: |
